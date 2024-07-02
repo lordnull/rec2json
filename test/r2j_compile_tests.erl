@@ -842,7 +842,9 @@ prop_r2j_type_translation() ->
         FilterToOnlyTranslation = fun(J) ->
             maps:filter(fun(Key, _) -> Key =:= type_translation end, J)
         end,
-        {ok, Rec} == Got andalso jsx_to_json:to_json(Json,[]) == jsx_to_json:to_json(prop_test_rec:to_json(Rec, [FilterToOnlyTranslation]),[])
+        % round-tripping it so the keys are always binaries.
+        AsJson = jsx:decode(jsx:encode(prop_test_rec:to_json(Rec, [FilterToOnlyTranslation])), [return_maps]),
+        {ok, Rec} == Got andalso Json =:= AsJson
     end).
 
 fold_ind(Fun, InitAcc, List) ->
